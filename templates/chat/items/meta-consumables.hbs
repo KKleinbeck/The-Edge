@@ -1,0 +1,8 @@
+{{#if (checkNotEmpty item.system.effect)}}
+  <h5 style="margin: 12px 0 8px 0;">{{genName "Effects"}}:</h5>
+  {{> systems/the_edge/templates/chat/items/meta-effects.hbs}}
+{{/if}}
+{{#if (checkNotEmpty item.system.description)}}
+  <h5 style="margin: 12px 0 8px 0;">{{genName "Description"}}:</h5>
+  {{{localiseDescription item.system.description}}}
+{{/if}}

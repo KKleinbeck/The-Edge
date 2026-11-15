@@ -1,0 +1,9 @@
+<h3>{{item.name}} &ndash; {{itemName "food"}}</h3>
+<div style="display: flex; justify-content: space-around;">
+  <div>{{itemName "strain reduction"}}</div>
+  <div class="output" style="width: 150px;">
+    {{item.system.subtypes.food.strainReduction}}
+  </div>
+</div>
+
+{{> systems/the_edge/templates/chat/items/meta-consumables.hbs}}

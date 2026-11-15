@@ -127,20 +127,10 @@ export default class ChatServer {
             break;
 
           case "Consumables":
-            switch (details.item.system.subtype) {
-              case "grenade":
-                html = await renderTemplate(
-                  "systems/the_edge/templates/chat/items/grenade.hbs",
-                  details,
-                );
-                break;
-
-              default:
-                html = await renderTemplate(
-                  "systems/the_edge/templates/chat/items/generic.hbs",
-                  details,
-                );
-            }
+            html = await renderTemplate(
+              `systems/the_edge/templates/chat/items/${details.item.system.current_type}.hbs`,
+              details,
+            );
             break;
 
           case "Weapon":

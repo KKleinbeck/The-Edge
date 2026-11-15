@@ -56,6 +56,7 @@ export const preloadHandlebarsTemplates = async function () {
     "systems/the_edge/templates/items/Skill-header.hbs",
 
     // Chat templates
+    "systems/the_edge/templates/chat/items/meta-consumables.hbs",
     "systems/the_edge/templates/chat/items/meta-effects.hbs",
     "systems/the_edge/templates/chat/meta-damage.hbs",
     "systems/the_edge/templates/chat/meta-apply-damage.hbs",

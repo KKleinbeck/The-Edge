@@ -1,0 +1,17 @@
+<h3>{{item.name}} &ndash; {{itemName "medicine"}}</h3>
+<div style="display: flex; justify-content: space-around;">
+  <div>
+    <div>{{genName "Healing"}}</div>
+    <div class="output">
+      {{item.system.subtypes.medicine.healing}}
+    </div>
+  </div>
+  <div>
+    <div>{{genName "Coagulation"}}</div>
+    <div class="output">
+      {{item.system.subtypes.medicine.coagulation}}
+    </div>
+  </div>
+</div>
+
+{{> systems/the_edge/templates/chat/items/meta-consumables.hbs}}
