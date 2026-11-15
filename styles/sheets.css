@@ -40,6 +40,8 @@
 .the-edge-actor-sheet .actor-sheet-header .profile-img {
   flex: 0 0 160px;
   height: 160px;
+  width: 160px;
+  object-fit: contain;
   margin-right: 10px;
 }
 .the-edge-actor-sheet .actor-sheet-header .hero-token-img {
@@ -414,6 +416,8 @@
 .the-edge-store-sheet .store-header .store-profile-img {
   flex: 0 0 70px;
   height: 70px;
+  width: 70px;
+  object-fit: contain;
   margin-right: 10px;
 }
 .the-edge-store-sheet .store-grid {
