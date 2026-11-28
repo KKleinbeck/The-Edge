@@ -35,6 +35,8 @@ type TPrecision = "aimed" | "unaimed";
 
 type TSize = "tiny" | "small" | "normal" | "large" | "giant";
 
+type TSpeed = "stationary" | "moderate" | "fast" | "erradic";
+
 type TWeapon =
   | "Blaster Pistols"
   | "Pulse Rifle"

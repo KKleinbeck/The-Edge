@@ -115,7 +115,7 @@ interface IAttackWeaponModifiers {
   coverModifier: number;
   movementModifier: number;
   fireModeModifier: number;
-  rangeModifer: number;
+  rangeModifier: number;
   sizeModifier: number;
   tempModifier: number;
   weaponProfLevel: number;

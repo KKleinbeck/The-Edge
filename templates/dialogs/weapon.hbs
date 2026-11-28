@@ -3,6 +3,7 @@
     {{#if (checkEqual targetIds.length 0)}}
       <div class="title" style="width: 100%; padding-bottom: 0px;">{{combatName "Missing Target"}}</div>
     {{/if}}
+
     <table class="dialog-modifier-table">
       <tr>
         <td>
@@ -56,7 +57,22 @@
                 <option value="{{size}}">{{combatName size}}
                   ({{getEntry mali 0}}
                   /
-                  {{getEntry mali 1}})</option>
+                  {{getEntry mali 1}})
+                </option>
+              {{/each}}
+            </select>
+          </td>
+        </tr>
+        <tr>
+          <td>
+            {{combatName "Movement"}}:
+          </td>
+          <td>
+            <select class="dialog-advantage-box" name="MovementSelector">
+              {{#each movementModifiers as |mali movement|}}
+                <option value="{{movement}}">
+                  {{combatName movement}} {{{movementModifiersHTML movement}}}
+                </option>
               {{/each}}
             </select>
           </td>
@@ -85,22 +101,18 @@
             </td>
           </tr>
         {{/if}}
+        {{#if fastestSpeed}}
+          <tr>
+            <td>
+              {{combatName "Movement"}}:
+            </td>
+            <td>
+              {{combatName fastestSpeed}}
+              {{{movementModifiersHTML fastestSpeed}}}
+            </td>
+          </tr>
+        {{/if}}
       {{/if}}
-      <tr>
-        <td>
-          {{combatName "Movement"}}:
-        </td>
-        <td>
-          <select class="dialog-advantage-box" name="MovementSelector">
-            {{#each movementModifiers as |mali movement|}}
-              <option value="{{movement}}">{{combatName movement}}
-                ({{getEntry mali 0}}
-                /
-                {{getEntry mali 1}})</option>
-            {{/each}}
-          </select>
-        </td>
-      </tr>
       <tr>
         <td>
           {{combatName "Cover"}}:

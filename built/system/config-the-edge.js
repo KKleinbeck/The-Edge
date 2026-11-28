@@ -45,6 +45,12 @@ THE_EDGE.movementModifiers = {
     fast: [-2, -2],
     erradic: [-4, -4],
 };
+THE_EDGE.movementModifiersToSpeed = {
+    stationary: 2,
+    moderate: 7,
+    fast: 14,
+    erradic: Infinity,
+};
 THE_EDGE.coverModifiers = {
     "no cover": 0,
     "half cover": -2,

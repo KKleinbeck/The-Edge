@@ -159,6 +159,7 @@ declare class TokenDocument {
   ): foundryAny;
   actor: Actor;
   id: string;
+  movementHistory: Record<string, foundryAny>[];
 }
 
 // Hooks

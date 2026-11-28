@@ -1,3 +1,4 @@
+import THE_EDGE from "../system/config-the-edge.js";
 import LocalisationServer from "../system/localisation_server.js";
 
 export default function () {
@@ -16,6 +17,10 @@ export default function () {
       if ((a as string) in definitions.progressBar)
         return definitions.progressBar[a as string][i];
       return definitions.progressBar.default[i];
+    },
+    movementModifiersHTML: (movement: TMovement) => {
+      const modifiers = THE_EDGE.movementModifiers[movement];
+      return `(${modifiers[0]} / ${modifiers[1]})`;
     },
     getWoundIcon: (status: string) => {
       switch (status) {

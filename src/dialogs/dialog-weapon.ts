@@ -60,16 +60,15 @@ export default class DialogWeapon extends DialogV2 {
   static _extendCheckData(
     checkData: IDialogWeaponData,
   ): IDialogWeaponDataExtended {
+    const targets = DialogWeapon._getTargets(checkData.targetIds, checkData.sceneId);
     const extension = {
       distance: DialogWeapon._getDistance(
         checkData.token,
-        checkData.targetIds,
+        targets,
         checkData.sceneId,
       ),
-      smallestSize: DialogWeapon._getSmallestSize(
-        checkData.targetIds,
-        checkData.sceneId,
-      ),
+      smallestSize: DialogWeapon._getSmallestSize(targets),
+      fastestSpeed: DialogWeapon._getFastestSpeed(targets),
       sizeModifiers: THE_EDGE.sizeModifiers,
       movementModifiers: THE_EDGE.movementModifiers,
       coverModifiers: THE_EDGE.coverModifiers,
@@ -114,15 +113,19 @@ export default class DialogWeapon extends DialogV2 {
     };
   }
 
+  static _getTargets(targetIds: string[], sceneId: string): TokenDocument[] {
+    const scene = game.scenes.get(sceneId);
+    if (scene === undefined) return [];
+
+    return targetIds.map((id) => scene.tokens.get(id));
+  }
+
   static _getDistance(
-    aggressor: TokenDocument,
-    targetIds: string[],
-    sceneId: string,
+    aggressor: TokenDocument, targets: TokenDocument[], sceneId: string
   ): number | undefined {
     const scene = game.scenes.get(sceneId);
-    if (scene === undefined) return undefined;
+    if (scene === undefined) undefined;
 
-    const targets = targetIds.map((id) => scene.tokens.get(id));
     if (targets.length == 0) return undefined;
 
     // determine distance
@@ -133,16 +136,9 @@ export default class DialogWeapon extends DialogV2 {
     return Math.max(...distances);
   }
 
-  static _getSmallestSize(
-    targetIds: string[],
-    sceneId: string,
-  ): TSize | undefined {
-    // get the scene
-    const scene = game.scenes.get(sceneId);
-
+  static _getSmallestSize(targets: TokenDocument[],): TSize | undefined {
     // get the involved actors
     let smallest: number = Infinity;
-    const targets = targetIds.map((id) => scene.tokens.get(id));
     for (const target of targets) {
       smallest = Math.min(smallest, target.actor.system.height);
     }
@@ -150,6 +146,25 @@ export default class DialogWeapon extends DialogV2 {
     // @ts-expect-error
     return Object.entries(THE_EDGE.sizes).find(
       ([_, value]) => (value as number) > smallest,
+    )[0];
+  }
+
+  static _getFastestSpeed(targets: TokenDocument[]): TSpeed | undefined {
+    if (targets.length == 0) return undefined;
+
+    var fastestSpeed: number = 0;
+    for (const target of targets) {
+      const speed = target.movementHistory.reduce(
+        (acc: number, current: foundryAny) => acc + current.cost,
+        0,
+      );
+
+      if (speed > fastestSpeed) fastestSpeed = speed;
+    }
+
+    // @ts-expect-error
+    return Object.entries(THE_EDGE.movementModifiersToSpeed).find(
+      ([_, value]) => (value as number) > fastestSpeed,
     )[0];
   }
 
@@ -165,7 +180,7 @@ export default class DialogWeapon extends DialogV2 {
       movement: DialogWeapon._safeGetByName(
         element,
         "MovementSelector",
-      ) as TMovement,
+      ) as TMovement ?? checkData.fastestSpeed,
       precision: (DialogWeapon._safeGetByName(element, "PrecisionSelector") ??
         "aimed") as TPrecision,
       range: DialogWeapon._onRollGetRange(element, checkData.distance),
@@ -228,7 +243,7 @@ export default class DialogWeapon extends DialogV2 {
           checkData.weapon.system.fireModes[fireModeIndex].precisionPenalty[
             pIndex
           ],
-        rangeModifer: checkData.weapon.system.rangeChart[labels.range][pIndex],
+        rangeModifier: checkData.weapon.system.rangeChart[labels.range][pIndex],
         sizeModifier: THE_EDGE.sizeModifiers[labels.size][pIndex],
         tempModifier: +(DialogWeapon._safeGetByName(element, "Modifier") ?? 0),
         weaponProfLevel: checkData.actor.system.getWeaponPlOfWeapon(

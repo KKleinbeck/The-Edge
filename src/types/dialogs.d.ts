@@ -24,6 +24,7 @@ interface IDialogWeaponData {
 
 interface IDialogWeaponDataExtended extends IDialogWeaponData {
   distance?: number;
+  fastestSpeed?: TMovement;
   smallestSize?: TSize;
   sizeModifiers: Record<TSize, number[]>;
   movementModifiers: Record<TMovement, number[]>;

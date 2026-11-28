@@ -28,9 +28,11 @@ export default class DialogWeapon extends DialogV2 {
         return new DialogWeapon(checkDataExtended, config).render({ force: true });
     }
     static _extendCheckData(checkData) {
+        const targets = DialogWeapon._getTargets(checkData.targetIds, checkData.sceneId);
         const extension = {
-            distance: DialogWeapon._getDistance(checkData.token, checkData.targetIds, checkData.sceneId),
-            smallestSize: DialogWeapon._getSmallestSize(checkData.targetIds, checkData.sceneId),
+            distance: DialogWeapon._getDistance(checkData.token, targets, checkData.sceneId),
+            smallestSize: DialogWeapon._getSmallestSize(targets),
+            fastestSpeed: DialogWeapon._getFastestSpeed(targets),
             sizeModifiers: THE_EDGE.sizeModifiers,
             movementModifiers: THE_EDGE.movementModifiers,
             coverModifiers: THE_EDGE.coverModifiers,
@@ -56,11 +58,16 @@ export default class DialogWeapon extends DialogV2 {
             },
         };
     }
-    static _getDistance(aggressor, targetIds, sceneId) {
+    static _getTargets(targetIds, sceneId) {
         const scene = game.scenes.get(sceneId);
         if (scene === undefined)
-            return undefined;
-        const targets = targetIds.map((id) => scene.tokens.get(id));
+            return [];
+        return targetIds.map((id) => scene.tokens.get(id));
+    }
+    static _getDistance(aggressor, targets, sceneId) {
+        const scene = game.scenes.get(sceneId);
+        if (scene === undefined)
+            undefined;
         if (targets.length == 0)
             return undefined;
         // determine distance
@@ -68,12 +75,9 @@ export default class DialogWeapon extends DialogV2 {
         const distances = targets.map((target) => factor * Aux.tokenDistance(aggressor, target));
         return Math.max(...distances);
     }
-    static _getSmallestSize(targetIds, sceneId) {
-        // get the scene
-        const scene = game.scenes.get(sceneId);
+    static _getSmallestSize(targets) {
         // get the involved actors
         let smallest = Infinity;
-        const targets = targetIds.map((id) => scene.tokens.get(id));
         for (const target of targets) {
             smallest = Math.min(smallest, target.actor.system.height);
         }
@@ -82,12 +86,24 @@ export default class DialogWeapon extends DialogV2 {
         // @ts-expect-error
         return Object.entries(THE_EDGE.sizes).find(([_, value]) => value > smallest)[0];
     }
+    static _getFastestSpeed(targets) {
+        if (targets.length == 0)
+            return undefined;
+        var fastestSpeed = 0;
+        for (const target of targets) {
+            const speed = target.movementHistory.reduce((acc, current) => acc + current.cost, 0);
+            if (speed > fastestSpeed)
+                fastestSpeed = speed;
+        }
+        // @ts-expect-error
+        return Object.entries(THE_EDGE.movementModifiersToSpeed).find(([_, value]) => value > fastestSpeed)[0];
+    }
     static _onRollParseSheet(element, checkData) {
         const labelFor = {
             cover: DialogWeapon._safeGetByName(element, "CoverSelector"),
             fireMode: DialogWeapon._safeGetByName(element, "FireSelector") ??
                 checkData.weapon.system.fireModes[0].name,
-            movement: DialogWeapon._safeGetByName(element, "MovementSelector"),
+            movement: DialogWeapon._safeGetByName(element, "MovementSelector") ?? checkData.fastestSpeed,
             precision: (DialogWeapon._safeGetByName(element, "PrecisionSelector") ??
                 "aimed"),
             range: DialogWeapon._onRollGetRange(element, checkData.distance),
@@ -129,7 +145,7 @@ export default class DialogWeapon extends DialogV2 {
                 coverModifier: THE_EDGE.coverModifiers[labels.cover],
                 movementModifier: THE_EDGE.movementModifiers[labels.movement][pIndex],
                 fireModeModifier: checkData.weapon.system.fireModes[fireModeIndex].precisionPenalty[pIndex],
-                rangeModifer: checkData.weapon.system.rangeChart[labels.range][pIndex],
+                rangeModifier: checkData.weapon.system.rangeChart[labels.range][pIndex],
                 sizeModifier: THE_EDGE.sizeModifiers[labels.size][pIndex],
                 tempModifier: +(DialogWeapon._safeGetByName(element, "Modifier") ?? 0),
                 weaponProfLevel: checkData.actor.system.getWeaponPlOfWeapon(checkData.weapon.id),
