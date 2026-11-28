@@ -113,41 +113,44 @@ export default class DiceServer {
         }
         return DiceServer.attackOutcome(roll, config);
     }
-    static async _attackRoll(config) {
+    static async _attackRoll(prompt) {
         const rolls = [];
         let netOutcome = 0;
-        for (let i = 0; i < config.nRolls; ++i) {
+        for (let i = 0; i < prompt.nRolls; ++i) {
             const dieResult = await this.genericRoll("1d20");
-            const crit = config.critDice.includes(dieResult) && dieResult <= config.threshold;
-            const hit = dieResult <= config.threshold &&
-                !config.critFailDice.includes(dieResult);
-            rolls.push({ crit, dieResult, hit });
-            netOutcome += +hit + 2 * +crit;
+            const attackResult = DiceServer.evaluateAttackDieResult(dieResult, prompt);
+            rolls.push(attackResult);
+            netOutcome += +attackResult.hit + 2 * +attackResult.crit;
         }
         return [rolls, netOutcome];
     }
-    static async attackOutcome(rolls, config) {
+    static evaluateAttackDieResult(dieResult, prompt) {
+        const crit = prompt.critDice.includes(dieResult) && dieResult <= prompt.threshold;
+        const hit = dieResult <= prompt.threshold && !prompt.critFailDice.includes(dieResult);
+        return { crit, dieResult, hit };
+    }
+    static async attackOutcome(rolls, prompt) {
         let damage = [];
-        for (let i = 0; i < config.nRolls; ++i) {
+        for (let i = 0; i < prompt.nRolls; ++i) {
             if (!rolls[i].hit)
                 continue;
-            damage.push(await DiceServer.genericRoll(config.damageRoll));
+            damage.push(await DiceServer.genericRoll(prompt.damageRoll));
             if (rolls[i].crit) {
-                damage[damage.length - 1] += DiceServer.max(config.damageRoll);
+                damage[damage.length - 1] += DiceServer.max(prompt.damageRoll);
             }
         }
         let failEvent = "";
         const nCritFailures = rolls
             .map((x) => x.dieResult)
-            .filter((x) => config.critFailDice.includes(x));
-        if (nCritFailures.length >= 0.33335 * config.nRolls) {
+            .filter((x) => prompt.critFailDice.includes(x));
+        if (nCritFailures.length >= 0.33335 * prompt.nRolls) {
             const failCheck = await DiceServer.genericRoll("1d20");
-            if (config.critFailDice.includes(failCheck) ||
-                failCheck > config.critFailCheckThreshold) {
+            if (prompt.critFailDice.includes(failCheck) ||
+                failCheck > prompt.critFailCheckThreshold) {
                 failEvent = this.selectFromCritFailEvents(THE_EDGE.combatConfig.critFailTable);
             }
         }
-        return { damage, failEvent, rolls };
+        return { damage, failEvent, prompt, rolls };
     }
     static async genericRoll(rollDescription) {
         const roll = await new Roll(rollDescription).evaluate();

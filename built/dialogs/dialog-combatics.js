@@ -66,6 +66,7 @@ export default class DialogCombatics extends CheckDialog {
             damage[0] += DiceServer.max(this.checkData.damageRoll);
         const attackRollResult = {
             damage: damage,
+            prompt: this._attack_roll_prompt,
             failEvent: "",
             rolls: [{ crit, dieResult, hit }],
         };
@@ -73,14 +74,7 @@ export default class DialogCombatics extends CheckDialog {
     }
     async attackCallback() {
         const promptResult = this.promptResult;
-        const threshold = this.checkData.threshold + promptResult.modifier + promptResult.strain;
-        const prompt = {
-            threshold,
-            nRolls: 1,
-            vantage: this.vantage,
-            damageRoll: this.checkData.damageRoll,
-            ...THE_EDGE.combatConfig.attackDiceParameters(this.checkData.actor),
-        };
+        const prompt = this._attack_roll_prompt;
         Hooks.call("onModifierEvent", "rollMeleeCheck-Prior", {
             actor: this.checkData.actor,
             prompt,
@@ -94,7 +88,18 @@ export default class DialogCombatics extends CheckDialog {
             weaponId: this.weaponId,
         });
         this.checkData.actor.system.applyStrain(promptResult.strain);
-        this._transmitRoll(threshold, attackRollResult);
+        this._transmitRoll(prompt.threshold, attackRollResult);
+    }
+    get _attack_roll_prompt() {
+        const promptResult = this.promptResult;
+        const threshold = this.checkData.threshold + promptResult.modifier + promptResult.strain;
+        return {
+            threshold,
+            nRolls: 1,
+            vantage: this.vantage,
+            damageRoll: this.checkData.damageRoll,
+            ...THE_EDGE.combatConfig.attackDiceParameters(this.checkData.actor),
+        };
     }
     _transmitRoll(threshold, attackRollResult) {
         const config = {

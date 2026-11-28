@@ -7,13 +7,15 @@
 <div class="centered-row">
   <b>{{genName "Check"}}: </b>
   {{#each attackRollResult.rolls as |roll|}}
-    <a class="d20-attr-chat {{#if roll.hit}}d20-cha{{else}}d20-end{{/if}} rerollable"
-      data-index={{@index}} data-type="weapon" {{#if ../targetId}}data-target-id={{../targetId}}{{/if}}>
-      <span class="d20-overlay" style="font-size: 14px;"
-        data-tooltip="{{#if roll.hit}}Hit{{else}}Miss{{/if}} - {{genName 'threshold'}}: {{../attackRollQuery.threshold}}">
-        {{roll.dieResult}}
-      </span>
-    </a>
+    <div class="d20-container">
+      <a class="d20-attr-chat {{#if roll.hit}}d20-cha{{else}}d20-end{{/if}} {{#if roll.crit}}d20-crit-success-glow{{/if}} rerollable"
+        data-index={{@index}} data-type="weapon" {{#if ../targetId}}data-target-id={{../targetId}}{{/if}}>
+        <span class="d20-overlay" style="font-size: 14px;"
+          data-tooltip="{{#if roll.hit}}Hit{{else}}Miss{{/if}} - {{genName 'threshold'}}: {{../attackRollQuery.threshold}}">
+          {{roll.dieResult}}
+        </span>
+      </a>
+    </div>
   {{/each}}
 </div>
 <div class="centered-row">

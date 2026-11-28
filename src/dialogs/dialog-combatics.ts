@@ -99,6 +99,7 @@ export default class DialogCombatics extends CheckDialog {
 
     const attackRollResult: IAttackRollResult = {
       damage: damage,
+      prompt: this._attack_roll_prompt,
       failEvent: "",
       rolls: [{ crit, dieResult, hit }],
     };
@@ -108,16 +109,8 @@ export default class DialogCombatics extends CheckDialog {
 
   async attackCallback(): Promise<void> {
     const promptResult: IRollPromptResult = this.promptResult;
-    const threshold: number =
-      this.checkData.threshold + promptResult.modifier + promptResult.strain;
 
-    const prompt: IAttackRollPrompt = {
-      threshold,
-      nRolls: 1,
-      vantage: this.vantage,
-      damageRoll: this.checkData.damageRoll,
-      ...THE_EDGE.combatConfig.attackDiceParameters(this.checkData.actor),
-    };
+    const prompt = this._attack_roll_prompt;
 
     Hooks.call("onModifierEvent", "rollMeleeCheck-Prior", {
       actor: this.checkData.actor,
@@ -135,7 +128,21 @@ export default class DialogCombatics extends CheckDialog {
 
     this.checkData.actor.system.applyStrain(promptResult.strain);
 
-    this._transmitRoll(threshold, attackRollResult);
+    this._transmitRoll(prompt.threshold, attackRollResult);
+  }
+
+  get _attack_roll_prompt(): IAttackRollPrompt {
+    const promptResult: IRollPromptResult = this.promptResult;
+    const threshold: number =
+      this.checkData.threshold + promptResult.modifier + promptResult.strain;
+
+    return {
+      threshold,
+      nRolls: 1,
+      vantage: this.vantage,
+      damageRoll: this.checkData.damageRoll,
+      ...THE_EDGE.combatConfig.attackDiceParameters(this.checkData.actor),
+    };
   }
 
   _transmitRoll(threshold: number, attackRollResult: IAttackRollResult) {

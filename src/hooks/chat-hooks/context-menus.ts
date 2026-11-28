@@ -233,14 +233,9 @@ async function updateWeaponCheck(
   index: number,
 ): Promise<void> {
   const details = system.details as IDetailsWeaponCheck;
-  if (
-    (newResults[index].dieResult <= details.attackRollQuery.threshold ||
-      newResults[index].dieResult == 1) &&
-    // TODO: Refactor once we have a generic crit interface
-    ![20].includes(newResults[index].dieResult)
-  ) {
-    newResults[index].hit = true;
-  } else newResults[index].hit = false;
+  newResults[index] = DiceServer.evaluateAttackDieResult(
+    newResults[index].dieResult, details.attackRollResult.prompt
+  );
 
   // Which hit was modified?
   let hitIndex = 0;
@@ -248,28 +243,23 @@ async function updateWeaponCheck(
     if (details.attackRollResult.rolls[i].hit) hitIndex += 1;
   }
 
-  if (details.attackRollResult.rolls[index].hit) {
-    // Previous roll was a hit
-    if (!newResults[index].hit)
+  if (details.attackRollResult.rolls[index].hit) { // Previous roll was a hit
+    if (!newResults[index].hit) {
       details.attackRollResult.damage.splice(hitIndex, 1);
-    // TODO: Refactor once we have a generic crit interface
-    else if (
-      [1].includes(newResults[index].dieResult) &&
-      ![1].includes(details.attackRollResult.rolls[index].dieResult)
+    } else if (
+      newResults[index].crit && !details.attackRollResult.rolls[index].crit
     ) {
       details.attackRollResult.damage[hitIndex] += DiceServer.max(
         details.attackRollQuery.damageRoll,
       );
     } else if (
-      newResults[index].dieResult != 1 &&
-      details.attackRollResult.rolls[index].dieResult == 1
+      !newResults[index].crit && details.attackRollResult.rolls[index].crit
     ) {
       details.attackRollResult.damage[hitIndex] -= DiceServer.max(
         details.attackRollQuery.damageRoll,
       );
     }
-  } else {
-    // Previous roll wasn't a hit
+  } else { // Previous roll wasn't a hit
     if (newResults[index].hit) {
       details.attackRollResult.damage = [
         ...details.attackRollResult.damage.slice(0, hitIndex),
@@ -277,7 +267,7 @@ async function updateWeaponCheck(
         ...details.attackRollResult.damage.slice(hitIndex),
       ];
     }
-    if (newResults[index].dieResult == 1) {
+    if (newResults[index].crit) {
       details.attackRollResult.damage[hitIndex] += DiceServer.max(
         details.attackRollQuery.damageRoll,
       );

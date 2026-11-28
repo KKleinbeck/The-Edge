@@ -1,6 +1,13 @@
 @import "_vars.less";
 
 
+@property --glow-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+
 // MARK: - Fonts
 @font-face {
   font-family: "Titillium-Regular";
@@ -281,6 +288,63 @@ textarea {
 
 // MARK: - General The Edge stuff
 .system-the_edge {
+  .d20-container {
+    isolation: isolate;
+  }
+
+  .d20-crit-success-glow {
+    position: relative;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+
+      -webkit-mask: url("../icons/d20black.png") center / contain no-repeat;
+              mask: url("../icons/d20black.png") center / contain no-repeat;
+
+      background: conic-gradient(
+        from var(--glow-angle),
+        @colour-ui-main-1-transparent,
+        @colour-ui-main-1,
+        @colour-ui-main-1,
+        @colour-ui-main-1-transparent,
+        @colour-ui-main-1-transparent,
+        @colour-ui-main-1-transparent,
+        @colour-ui-main-1,
+        @colour-ui-main-1,
+        @colour-ui-main-1-transparent,
+        @colour-ui-main-1-transparent,
+        @colour-ui-main-1-transparent,
+        @colour-ui-main-1,
+        @colour-ui-main-1,
+        @colour-ui-main-1-transparent,
+        @colour-ui-main-1-transparent,
+        @colour-ui-main-1-transparent
+      );
+
+      filter: blur(2px);
+
+      transform-origin: 50% 60%;
+      animation:
+        d20-spin  2s linear infinite,
+        d20-pulse 3s ease-in-out infinite alternate;
+    }
+  }
+
+  @keyframes d20-spin {
+    to { --glow-angle: 360deg; }
+  }
+
+  @keyframes d20-pulse {
+    0% { opacity: 1.0; transform: scale(1.30) }
+    20% { opacity: 1.0; transform: scale(1.30) }
+    50% { opacity: 0.7; transform: scale(1.25); }
+    80% { opacity: 1.0; transform: scale(1.30) }
+    100% { opacity: 1.0; transform: scale(1.30) }
+  }
+
   .d20-end {
     background-image: url("../icons/d20r1.png");
   }

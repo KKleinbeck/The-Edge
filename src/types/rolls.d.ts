@@ -76,9 +76,10 @@ interface IAttackRoll {
 }
 
 interface IAttackRollResult {
-  rolls: IAttackRoll[];
   damage: number[];
   failEvent: string;
+  prompt: IAttackRollPrompt;
+  rolls: IAttackRoll[];
 }
 
 interface IAttackDiceParameters {

@@ -1,3 +1,8 @@
+@property --glow-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
 @font-face {
   font-family: "Titillium-Regular";
   src: url("../assets/fonts/TitilliumWeb-Regular.ttf") format("truetype");
@@ -237,6 +242,51 @@ prose-mirror.inactive {
 textarea {
   color: var(--font-main-color);
   background-color: var(--colour-ui-main-background);
+}
+.system-the_edge .d20-container {
+  isolation: isolate;
+}
+.system-the_edge .d20-crit-success-glow {
+  position: relative;
+}
+.system-the_edge .d20-crit-success-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  -webkit-mask: url("../icons/d20black.png") center / contain no-repeat;
+  mask: url("../icons/d20black.png") center / contain no-repeat;
+  background: conic-gradient(from var(--glow-angle), rgba(112, 215, 242, 0.25), #70d7f2, #70d7f2, rgba(112, 215, 242, 0.25), rgba(112, 215, 242, 0.25), rgba(112, 215, 242, 0.25), #70d7f2, #70d7f2, rgba(112, 215, 242, 0.25), rgba(112, 215, 242, 0.25), rgba(112, 215, 242, 0.25), #70d7f2, #70d7f2, rgba(112, 215, 242, 0.25), rgba(112, 215, 242, 0.25), rgba(112, 215, 242, 0.25));
+  filter: blur(2px);
+  transform-origin: 50% 60%;
+  animation: d20-spin 2s linear infinite, d20-pulse 3s ease-in-out infinite alternate;
+}
+@keyframes d20-spin {
+  to {
+    --glow-angle: 360deg;
+  }
+}
+@keyframes d20-pulse {
+  0% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.25);
+  }
+  80% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
 }
 .system-the_edge .d20-end {
   background-image: url("../icons/d20r1.png");
